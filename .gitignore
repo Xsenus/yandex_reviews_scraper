@@ -1,0 +1,73 @@
+# --- Python ---
+
+**pycache**/
+_.py[cod]
+_$py.class
+
+# Virtual envs
+
+.venv/
+venv/
+env/
+ENV/
+
+# Packaging / build
+
+build/
+dist/
+\*.egg-info/
+.eggs/
+
+# Pytest / Coverage
+
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Logs / temp
+
+_.log
+logs/
+_.tmp
+\*.bak
+
+# --- Project-specific ---
+
+# Playwright persistent profile & reports
+
+.pw_profile/
+ms-playwright/
+playwright-report/
+test-results/
+
+# Artifacts from scraper (fail pages, screenshots)
+
+artifacts/
+
+# Local databases / exports
+
+_.db
+_.sqlite
+_.sqlite3
+_.csv
+
+# Env files
+
+.env
+.env.\*
+
+# Editors / IDE
+
+.vscode/
+.idea/
+
+# OS cruft
+
+.DS_Store
+Thumbs.db
+ehthumbs.db
+Icon?
+
+# Misc
+
+\*~

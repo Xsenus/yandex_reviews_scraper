@@ -1,0 +1,5 @@
+playwright==1.55.0
+aiosqlite==0.20.0
+python-dateutil==2.9.0.post0
+orjson==3.10.7
+tenacity==9.0.0
