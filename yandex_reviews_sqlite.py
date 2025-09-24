@@ -163,13 +163,17 @@ def parse_ru_date(s: Optional[str]) -> Optional[datetime]:
     t = s.strip().lower()
     if not t:
         return None
+
     now = datetime.now()
+
+    # быстрые кейсы
     if t == "сегодня":
         return now
     if t == "вчера":
         return now - timedelta(days=1)
 
-    m = re.match(r"^(\d{1,2})\.(\d{1,2})(?:\.(\d{2,4}))?$", t)
+    # dd.mm[.yyyy]
+    m = re.fullmatch(r"(\d{1,2})\.(\d{1,2})(?:\.(\d{2,4}))?", t)
     if m:
         d, mo, y = int(m.group(1)), int(m.group(2)), m.group(3)
         y = int(y) if y else now.year
@@ -177,32 +181,49 @@ def parse_ru_date(s: Optional[str]) -> Optional[datetime]:
             y += 2000
         try:
             return datetime(y, mo, d)
-        except Exception:
+        except ValueError:
             return None
 
-    m = re.match(r"^(\d{1,2})\s+([а-яё]+)(?:\s+(\d{4}))?$", t)
+    # dd <month> [yyyy]  — если года нет, подставляем текущий
+    m = re.fullmatch(r"(\d{1,2})\s+([а-яё]+)(?:\s+(\d{2,4}))?", t)
     if m:
         d = int(m.group(1))
         mon_name = m.group(2)
-        y = int(m.group(3)) if m.group(3) else now.year
+        y = m.group(3)
+        y = int(y) if y else now.year
+        if y < 100:
+            y += 2000
         mo = _RU_MONTHS.get(mon_name)
         if mo:
             try:
                 return datetime(y, mo, d)
-            except Exception:
+            except ValueError:
                 return None
+
     return None
 
 def parse_date_any(s: Optional[str]) -> Optional[datetime]:
-    d = parse_ru_date(s)
+    if not s:
+        return None
+    raw = s.strip()
+
+    # Явно поддержим «23 сентября» → добавим текущий год для парсера ниже
+    if re.fullmatch(r"\d{1,2}\s+[А-Яа-яЁё]+", raw):
+        raw = f"{raw} {datetime.now().year}"
+
+    # Основной разбор по русскому формату
+    d = parse_ru_date(raw)
     if d:
         return d
-    try:
-        m = re.match(r"^(\d{4})-(\d{2})-(\d{2})", s.strip()) if s else None
-        if m:
+
+    # ISO-подобные 'YYYY-MM-DD' (fallback)
+    m = re.match(r"^(\d{4})-(\d{2})-(\d{2})", raw)
+    if m:
+        try:
             return datetime(int(m.group(1)), int(m.group(2)), int(m.group(3)))
-    except Exception:
-        pass
+        except ValueError:
+            return None
+
     return None
 
 # ===================== PARSING (DOM/LD+JSON) =====================
